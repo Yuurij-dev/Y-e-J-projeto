@@ -1,3 +1,4 @@
+import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ConfirmDelete } from "@/components/form/confirm-delete";
@@ -28,7 +29,10 @@ async function DatesContent() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossos encontros</h1>
+      <div className="flex items-end justify-between gap-5">
+        <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossos encontros</h1>
+        <ChapterVignette scene="roleta" />
+      </div>
       <Divider className="my-6" />
       <Roulette ideas={ideas} />
 

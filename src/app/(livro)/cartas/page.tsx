@@ -1,3 +1,4 @@
+import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -34,6 +35,7 @@ async function LettersContent({ searchParams }: PageProps<"/cartas">) {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossas cartas</h1>
+        <ChapterVignette scene="carta" />
         <div className="flex flex-wrap gap-3">
           {partner && <ButtonLink href="/cartas/nova" size="lg">Escrever carta</ButtonLink>}
           <ButtonLink href="/cartas/capsulas/nova" size="lg" variant="outline">Nova cápsula</ButtonLink>

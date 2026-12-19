@@ -1,3 +1,4 @@
+import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -56,6 +57,7 @@ async function CalendarContent({ searchParams }: PageProps<"/calendario">) {
     <div className="mx-auto max-w-5xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nosso calendário</h1>
+        <ChapterVignette scene="calendario" />
         <EventDialog defaultDate={today} />
       </div>
       <Divider className="my-6" />

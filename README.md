@@ -110,6 +110,14 @@ de blocos próprio ou pago.
 
 Não existem pastas nem dados de exemplo em produção: o livro começa vazio.
 
+## Yuri e Júlia (personagens)
+
+- `src/components/characters/`: `YuriCharacter`, `JuliaCharacter`, `CoupleCharacters`, `CharacterScene` (13 cenas) e `ChapterVignette`.
+  O desenho de cada um fica em um só arquivo (`figure.tsx`); as cenas só combinam poses e objetos, então rosto, cabelo, pele e roupas não mudam de uma página para outra.
+- São ilustrações vetoriais (SVG) animadas com Motion: piscar, respirar, mexer a cabeça e o cabelo, acenar e caminhar. Com `prefers-reduced-motion` ficam paradas.
+- A página `/personagens` mostra o modelo e todas as cenas.
+- Os desenhos foram feitos a partir da descrição em texto; **nenhuma fotografia foi usada como referência**. Para um parecido maior, ou para 3D, é preciso um ilustrador ou uma ferramenta de imagem com as fotos.
+
 ## Verificação (fase 5)
 
 - `pnpm check` roda tipos, lint e testes; `pnpm test:db` roda os 68 testes de segurança do banco (RLS, cartas, cápsulas, storage).

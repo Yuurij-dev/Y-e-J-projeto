@@ -1,3 +1,4 @@
+import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -32,6 +33,7 @@ async function DreamsContent({ searchParams }: PageProps<"/sonhos">) {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossos sonhos</h1>
+        <ChapterVignette scene="mapa" />
         {(dreams.length > 0 || category) && <DreamDialog coupleId={couple.id} />}
       </div>
       <Divider className="my-6" />
