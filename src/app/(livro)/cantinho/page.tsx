@@ -1,4 +1,3 @@
-import { CharacterScene } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -94,7 +93,6 @@ async function CornerContent() {
               )}
             </p>
           )}
-          <CharacterScene scene="abertura" className="mt-8 w-52" />
         </div>
         <FeaturedPhoto coupleId={couple.id} url={photo} />
       </section>

@@ -1,4 +1,3 @@
-import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Filters, hrefBuilder } from "@/components/book/filters";
@@ -33,7 +32,6 @@ async function MapContent({ searchParams }: PageProps<"/mapa">) {
     <div className="mx-auto max-w-6xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nosso mapa</h1>
-        <ChapterVignette scene="caminhar" />
         {all.length > 0 && <PlaceDialog />}
       </div>
       <Divider className="my-6" />

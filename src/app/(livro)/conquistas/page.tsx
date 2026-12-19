@@ -1,4 +1,3 @@
-import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Filters, hrefBuilder } from "@/components/book/filters";
@@ -34,7 +33,6 @@ async function GoalsContent({ searchParams }: PageProps<"/conquistas">) {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossas conquistas</h1>
-        <ChapterVignette scene="conquista" />
         {(goals.length > 0 || filtered) && <GoalDialog />}
       </div>
       <Divider className="my-6" />

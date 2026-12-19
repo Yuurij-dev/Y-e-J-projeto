@@ -1,4 +1,3 @@
-import { ChapterVignette } from "@/components/characters";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -40,7 +39,6 @@ async function HistoryContent({ searchParams }: PageProps<"/historia">) {
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossa história</h1>
-        <ChapterVignette scene="foto" />
         {(total > 0 || filtered) && <ButtonLink href="/historia/nova" size="lg">Escrever memória</ButtonLink>}
       </div>
       <Divider className="my-6" />
