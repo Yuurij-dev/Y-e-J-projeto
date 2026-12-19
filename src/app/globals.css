@@ -162,3 +162,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Mapa: o OpenStreetMap com cara de mapa antigo. */
+.mundinho-tiles { filter: sepia(0.55) saturate(0.8) contrast(0.95) brightness(1.03); }
+.leaflet-container { background: #e9dcc2; font-family: inherit; }
+.leaflet-container a { color: #702d3d; }
+.mundinho-pin { background: none; border: 0; }
+.mundinho-pin svg { display: block; filter: drop-shadow(0 2px 2px rgb(36 16 25 / 0.5)); transition: transform 0.15s; transform-origin: 50% 100%; }
+.mundinho-pin.is-selected svg { transform: scale(1.3); }
+@media (prefers-reduced-motion: reduce) { .mundinho-pin svg { transition: none; } }

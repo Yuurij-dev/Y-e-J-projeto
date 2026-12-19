@@ -2,9 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 
-const GUEST_ONLY = ["/entrar", "/criar-conta", "/recuperar-senha"];
+const GUEST_ONLY = ["/entrar", "/recuperar-senha"];
 const PUBLIC = ["/", ...GUEST_ONLY];
-const PUBLIC_PREFIXES = ["/auth/", "/convite/"];
+const PUBLIC_PREFIXES = ["/auth/"];
 
 /** Renova a sessão e faz a triagem inicial. A autorização de verdade acontece
  *  em lib/auth/session.ts e, por fim, na RLS do banco. */

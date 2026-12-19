@@ -14,15 +14,11 @@ export function databaseMessage(error: { code?: string; message: string }): stri
 export function authMessage(error: { code?: string; message: string }): string {
   switch (error.code) {
     case "invalid_credentials":
-      return "E-mail ou senha não conferem.";
-    case "email_not_confirmed":
-      return "Confirme seu e-mail pelo link que enviamos antes de entrar.";
+      return "Senha incorreta.";
     case "same_password":
       return "A nova senha precisa ser diferente da atual.";
     case "weak_password":
       return "Essa senha é fácil de adivinhar. Escolha outra.";
-    case "signup_disabled":
-      return "Novas contas estão fechadas neste livro.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return "Muitas tentativas seguidas. Espere alguns minutos.";

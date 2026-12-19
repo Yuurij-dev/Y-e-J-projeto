@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${cinzel.variable} ${cormorant.variable} ${lora.variable} ${pinyon.variable} antialiased`}>
       <body className="min-h-dvh">
         {children}
-        <Toaster position="top-center" />
+        <Toaster position="bottom-right" />
       </body>
     </html>
   );

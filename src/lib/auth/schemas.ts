@@ -1,23 +1,20 @@
 import { z } from "zod";
 import { todayIn } from "@/lib/dates";
 
-const email = z.string().trim().pipe(z.email("Informe um e-mail válido."));
 const newPassword = z
   .string()
   .min(8, "Use pelo menos 8 caracteres.")
   .max(72, "Use no máximo 72 caracteres.");
 const displayName = z.string().trim().min(1, "Informe seu nome.").max(60, "Use no máximo 60 caracteres.");
 
-export const signInSchema = z.object({ email, password: z.string().min(1, "Informe sua senha.") });
-export const signUpSchema = z.object({ email, password: newPassword });
-export const recoverSchema = z.object({ email });
+export const signInSchema = z.object({ password: z.string().min(1, "Informe sua senha.") });
+export const recoverSchema = z.object({});
 export const newPasswordSchema = z
   .object({ password: newPassword, confirmation: z.string() })
   .refine((v) => v.password === v.confirmation, {
     path: ["confirmation"],
     message: "As senhas não são iguais.",
   });
-export const nameSchema = z.object({ displayName });
 
 const optionalDate = z.union([z.literal(""), z.iso.date("Data inválida.")]);
 const notInFuture = (v: string) => v === "" || v <= todayIn();

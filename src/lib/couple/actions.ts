@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { databaseMessage, INVALID, type ActionResult } from "@/lib/action-result";
 import { coupleSchema, profileSchema } from "@/lib/auth/schemas";
 import { requireSpace } from "@/lib/auth/session";
-import { env } from "@/lib/env";
+import { isMediaPath } from "@/lib/media/paths";
+import { removeMedia } from "@/lib/media/sign";
 import { createClient } from "@/lib/supabase/server";
 
 export async function updateProfile(input: unknown): Promise<ActionResult> {
@@ -35,19 +36,14 @@ export async function updateCouple(input: unknown): Promise<ActionResult> {
   return { ok: true, message: "Livro salvo." };
 }
 
-/** Gera um convite novo e cancela o anterior. O link só pode ser visto agora. */
-export async function createInvite(): Promise<ActionResult<string>> {
-  await requireSpace();
+/** Troca a fotografia principal do cantinho e apaga a anterior. */
+export async function setFeaturedPhoto(path: string | null): Promise<ActionResult> {
+  const { couple } = await requireSpace();
+  if (path !== null && (typeof path !== "string" || !isMediaPath(path, couple.id, "couple", couple.id))) return INVALID;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_couple_invite");
+  const { error } = await supabase.from("couples").update({ featured_photo_path: path }).eq("id", couple.id);
   if (error) return { ok: false, message: databaseMessage(error) };
-  return { ok: true, data: `${env.siteUrl}/convite/${data}` };
-}
-
-export async function revokeInvite(): Promise<ActionResult> {
-  await requireSpace();
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("revoke_couple_invites");
-  if (error) return { ok: false, message: databaseMessage(error) };
-  return { ok: true, message: "Convite cancelado." };
+  if (couple.featured_photo_path && couple.featured_photo_path !== path) await removeMedia([couple.featured_photo_path]);
+  revalidatePath("/cantinho");
+  return { ok: true, message: path ? "Fotografia salva." : "Fotografia retirada." };
 }

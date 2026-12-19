@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function Loading() {
+export function SpreadSkeleton() {
   return (
     <main className="grid min-h-dvh place-items-center px-3 py-6 sm:p-8" aria-busy="true">
       <span className="sr-only" role="status">Abrindo a página…</span>

@@ -6,17 +6,23 @@ import { useForm, type Resolver } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/action-result";
-import * as schemas from "@/lib/auth/schemas";
+import * as auth from "@/lib/auth/schemas";
+import { achieveSchema } from "@/lib/dreams/schemas";
+import { finishSchema, planSchema } from "@/lib/encontros/schemas";
+import { goalUpdateSchema } from "@/lib/goals/schemas";
+import { quoteSchema } from "@/lib/quotes/schemas";
+import { Field } from "./field";
 
-type SchemaName = keyof typeof schemas;
+// Páginas do servidor não podem passar esquemas como propriedade; passam o nome.
+const schemas = { ...auth, achieveSchema, finishSchema, goalUpdateSchema, planSchema, quoteSchema };
 type Values = Record<string, string>;
 
 export type FieldSpec = {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "date";
+  type?: "text" | "email" | "password" | "date" | "textarea";
   autoComplete?: string;
   hint?: string;
   defaultValue?: string;
@@ -24,15 +30,18 @@ export type FieldSpec = {
 
 /** Formulário curto: valida no navegador com o mesmo esquema que a ação usa no servidor. */
 export function ActionForm({
-  schema, action, fields, submit, pending: pendingLabel, success = "replace", children,
+  schema, action, fields, submit, pending: pendingLabel, success = "replace", onDone, username, children,
 }: {
-  schema: SchemaName;
-  action: (input: unknown) => Promise<ActionResult>;
+  schema: keyof typeof schemas;
+  action: (input: unknown) => Promise<ActionResult<unknown>>;
   fields: FieldSpec[];
   submit: string;
   pending: string;
   /** `replace`: a mensagem substitui o formulário. `toast`: o formulário continua. */
   success?: "replace" | "toast";
+  onDone?: () => void;
+  /** De quem é a senha: permite ao gerenciador do navegador guardar as duas contas. */
+  username?: string;
   children?: ReactNode;
 }) {
   const id = useId();
@@ -50,9 +59,10 @@ export function ActionForm({
       const result = await action(values);
       // Um redirect() na ação navega sem devolver resultado.
       if (!result) return;
-      if (!result.ok) setFailure(result.message);
-      else if (success === "toast") toast.success(result.message ?? "Salvo.");
-      else setDone(result.message);
+      if (!result.ok) return setFailure(result.message);
+      if (success === "replace") setDone(result.message);
+      else if (result.message) toast.success(result.message);
+      onDone?.();
     });
   });
 
@@ -62,22 +72,14 @@ export function ActionForm({
 
   return (
     <form method="post" onSubmit={onSubmit} noValidate className="grid gap-5">
-      {fields.map(({ name, label, type = "text", autoComplete, hint }) => {
-        const error = errors[name]?.message;
-        const describedBy = error ? `${id}-${name}-erro` : hint ? `${id}-${name}-dica` : undefined;
-        return (
-          <div key={name} className="grid gap-2">
-            <Label htmlFor={`${id}-${name}`}>{label}</Label>
-            <Input id={`${id}-${name}`} type={type} autoComplete={autoComplete}
-              aria-invalid={error ? true : undefined} aria-describedby={describedBy} {...register(name)} />
-            {error ? (
-              <p id={`${id}-${name}-erro`} className="text-sm text-destructive">{error}</p>
-            ) : hint ? (
-              <p id={`${id}-${name}-dica`} className="text-sm">{hint}</p>
-            ) : null}
-          </div>
-        );
-      })}
+      {username && <input type="text" name="username" autoComplete="username" value={username} readOnly hidden />}
+      {fields.map(({ name, label, type = "text", autoComplete, hint }) => (
+        <Field key={name} id={`${id}-${name}`} label={label} hint={hint} error={errors[name]?.message}>
+          {(props) => type === "textarea"
+            ? <Textarea {...props} {...register(name)} />
+            : <Input type={type} autoComplete={autoComplete} {...props} {...register(name)} />}
+        </Field>
+      ))}
       {failure && <p role="alert" className="border-l-2 border-destructive pl-3 text-destructive">{failure}</p>}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Button type="submit" size="lg" disabled={pending}>{pending ? pendingLabel : submit}</Button>

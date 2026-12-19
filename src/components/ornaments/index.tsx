@@ -105,14 +105,14 @@ export function MapCompass({ className }: { className?: string }) {
 }
 
 /** Selo de cera com as iniciais do casal. */
-export function WaxSeal({ className }: { className?: string }) {
+export function WaxSeal({ className, letters = book.initials.join("") }: { className?: string; letters?: string }) {
   return (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 100 100" className={cn("size-16", className)}>
       <path fill="#5a2230" d="M50 4C60 2 66 10 75 13C85 16 92 24 92 35C92 43 98 49 95 59C92 69 86 73 81 81C75 91 65 91 56 94C46 98 38 95 30 90C21 86 13 82 9 72C6 63 4 56 6 46C8 37 8 29 15 21C22 12 30 13 38 8C42 6 45 4 50 4Z" />
       <circle cx="50" cy="50" r="33" fill="#702d3d" stroke="#401c2b" strokeWidth="2" />
       <path d="M22 42A30 30 0 0 1 58 21" fill="none" stroke="#f5ebdd" strokeOpacity=".28" strokeWidth="2.5" strokeLinecap="round" />
-      <text x="50" y="60" textAnchor="middle" fontSize="26" fill="#d6b779" style={{ fontFamily: "var(--font-cinzel)" }}>
-        {book.initials.join("")}
+      <text x="50" y={letters.length > 1 ? 59 : 62} textAnchor="middle" fontSize={letters.length > 1 ? 26 : 34} fill="#d6b779" style={{ fontFamily: "var(--font-cinzel)" }}>
+        {letters}
       </text>
     </svg>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ActionForm } from "@/components/auth/action-form";
+import { ActionForm } from "@/components/form/action-form";
 import { Spread } from "@/components/book/spread";
 import { Clock } from "@/components/ornaments";
 import { setNewPassword } from "@/lib/auth/actions";

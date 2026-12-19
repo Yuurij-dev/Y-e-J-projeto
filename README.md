@@ -51,6 +51,26 @@ supabase            migrations e testes de segurança
 As cores vêm da classe `.paper` (pergaminho) ou da raiz (vinho escuro); os componentes se adaptam.
 Para abrir um capítulo no sumário, dê a ele um `href` em `src/config/book.ts`.
 
+## Capítulos da fase 3
+
+- **Nossas conquistas** (`/conquistas`): metas com barra de progresso, histórico de cada atualização, prazo,
+  pausa e conclusão aos 100% (o banco conclui a meta). Filtros por situação e categoria.
+- **Nosso calendário** (`/calendario`): grade do mês e lista das próximas datas, com contagem regressiva, tipos,
+  repetição anual e lembrete opcional ("Para lembrar"). Entram sozinhos o dia do namoro, os aniversários dos dois
+  (informados em Ajustes) e os encontros planejados. A lógica de repetição fica em `src/lib/calendar/occurrences.ts`, com testes.
+- **Nossos encontros** (`/encontros`): roleta com filtros de tipo, gasto, lugar e duração. As ideias iniciais vêm da
+  migração (`private.seed_date_ideas`); vocês escrevem as suas. Um encontro sorteado vira planejado (com data
+  opcional), depois "já fizemos", e pode virar uma memória em Nossa história.
+- **Nosso mapa** (`/mapa`): Leaflet com OpenStreetMap. Marcador dourado cheio para os lugares visitados e vazado,
+  tracejado, para os desejados; uma estrela marca os favoritos. A ficha do lugar mostra fotos privadas (URL
+  assinada) e as memórias ligadas a ele; no formulário da memória há o seletor "Lugar do nosso mapa".
+
+Duas coisas do mapa vão para fora do site, só quando alguém usa: os blocos do mapa vêm de `tile.openstreetmap.org`
+e a busca de endereços usa o Nominatim. As duas pedem a origem do site no cabeçalho `Referer` (a política de uso do
+OpenStreetMap exige), por isso essas chamadas usam `referrerPolicy: "strict-origin-when-cross-origin"`. O endereço
+completo das páginas nunca sai, e as fotos e dados do livro não passam por lá. Para uso intenso, troque por um servidor
+de blocos próprio ou pago.
+
 ## Publicar
 
 1. Crie um projeto no Supabase e rode `pnpm supabase link` e `pnpm supabase db push`.
@@ -77,7 +97,7 @@ Para abrir um capítulo no sumário, dê a ele um `href` em `src/config/book.ts`
 
 - [x] 1. Fundação: identidade visual, banco, segurança e autenticação
 - [x] 2. Experiência principal: abertura do livro, dashboard, memórias, fotos e sonhos
-- [ ] 3. Planejamento: metas, calendário, mapa e roleta
+- [x] 3. Planejamento: metas, calendário, mapa e roleta
 - [ ] 4. Experiências especiais: cartas, cápsulas e "Hoje no nosso passado"
 - [ ] 5. Finalização e deploy
 

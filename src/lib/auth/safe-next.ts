@@ -11,7 +11,3 @@ export function safeNext(value: unknown, fallback = "/cantinho"): string {
     return fallback;
   }
 }
-
-export function withNext(path: string, next: string) {
-  return next === "/cantinho" ? path : `${path}?next=${encodeURIComponent(next)}`;
-}

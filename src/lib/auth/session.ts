@@ -10,14 +10,14 @@ export const getUserId = cache(async () => {
   return data?.claims.sub ?? null;
 });
 
-/** O espaço do casal visto por quem está logado, ou null se ainda não tem um. */
+/** O espaço do casal visto por quem está logado, ou null se não faz parte dele. */
 export const getSpace = cache(async () => {
   const userId = await getUserId();
   if (!userId) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("couples")
-    .select("id, name, relationship_started_on, timezone, members:couple_members(user_id, display_name, birthday)")
+    .select("id, name, relationship_started_on, featured_photo_path, timezone, members:couple_members(user_id, display_name, birthday)")
     .maybeSingle();
   if (error) throw new Error(`Falha ao abrir o livro: ${error.message}`);
   const me = data?.members.find((m) => m.user_id === userId);
@@ -33,5 +33,5 @@ export const getSpace = cache(async () => {
 export async function requireSpace() {
   const space = await getSpace();
   if (space) return space;
-  redirect((await getUserId()) ? "/comecar" : "/entrar");
+  redirect((await getUserId()) ? "/auth/sair" : "/entrar");
 }

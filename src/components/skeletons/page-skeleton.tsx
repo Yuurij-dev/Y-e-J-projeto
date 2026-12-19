@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function Loading() {
+export function PageSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-6">
       <span className="sr-only" role="status">Virando a página…</span>
