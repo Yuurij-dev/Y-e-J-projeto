@@ -1,26 +1,164 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 @theme inline {
+  /* Paleta do livro */
+  --color-night: #241019;
+  --color-night-soft: #30151f;
+  --color-wine: #401c2b;
+  --color-bordeaux: #702d3d;
+  --color-gold: #d6b779;
+  --color-gold-ink: #8c6a3a; /* dourado escurecido, para linhas sobre pergaminho */
+  --color-parchment: #e9dcc2;
+  --color-warm-white: #f5ebdd;
+  --color-ink: #604b3e;
+
+  --font-sans: var(--font-lora);
+  --font-title: var(--font-cinzel);
+  --font-phrase: var(--font-cormorant);
+  --font-script: var(--font-pinyon);
+  --font-heading: var(--font-cinzel);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Fora das páginas: a capa e a mesa, em vinho escuro. */
+:root {
+  color-scheme: dark;
+  --radius: 2px;
+  --background: #241019;
+  --foreground: #f5ebdd;
+  --card: #30151f;
+  --card-foreground: #f5ebdd;
+  --popover: #f5ebdd;
+  --popover-foreground: #604b3e;
+  --primary: #d6b779;
+  --primary-foreground: #241019;
+  --secondary: #401c2b;
+  --secondary-foreground: #f5ebdd;
+  --muted: #401c2b;
+  --muted-foreground: #cdb9a6;
+  --accent: #401c2b;
+  --accent-foreground: #f5ebdd;
+  --destructive: #f0a39a;
+  --border: #d6b77940;
+  --input: #d6b77966;
+  --ring: #d6b779;
+}
+
+/* Dentro das páginas: pergaminho e tinta. Os mesmos componentes se adaptam. */
+.paper {
+  color-scheme: light;
+  --background: #e9dcc2;
+  --foreground: #604b3e;
+  --card: #f5ebdd;
+  --card-foreground: #604b3e;
+  --primary: #702d3d;
+  --primary-foreground: #f5ebdd;
+  --secondary: #f5ebdd;
+  --secondary-foreground: #604b3e;
+  --muted: #dccba9;
+  --muted-foreground: #604b3e;
+  --accent: #dccba9;
+  --accent-foreground: #401c2b;
+  --destructive: #8f1f24;
+  --border: #8c6a3a66;
+  --input: #8c6a3a;
+  --ring: #702d3d;
+
+  color: var(--foreground);
+  background-color: var(--background);
+  background-image: url("/ornaments/paper.svg");
+}
+
+/* Sombra da lombada, onde a página encontra a encadernação. */
+@media (width >= 64rem) {
+  .paper-bound {
+    background-image: linear-gradient(90deg, #604b3e66, transparent 4.5rem), url("/ornaments/paper.svg");
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply font-sans;
+    background: #241019;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: radial-gradient(ellipse at 50% 0%, #401c2b 0%, transparent 65%);
+    background-repeat: no-repeat;
+  }
+  ::selection {
+    background: #702d3d;
+    color: #f5ebdd;
+  }
+}
+
+@layer components {
+  .leather {
+    background-color: #702d3d;
+    background-image: url("/ornaments/leather.svg");
+    background-blend-mode: multiply;
+  }
+  /* Moldura ornamentada: cantos e filetes num único border-image. */
+  .frame-gold,
+  .frame-ink {
+    border: var(--frame, 56px) solid transparent;
+    border-image-slice: 96;
+    border-image-repeat: stretch;
+  }
+  .frame-gold {
+    border-image-source: url("/ornaments/frame-gold.svg");
+  }
+  .frame-ink {
+    border-image-source: url("/ornaments/frame-ink.svg");
+  }
+  /* Pontilhado que liga o capítulo ao número, como num sumário impresso. */
+  .leader {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 2px dotted currentColor;
+    opacity: 0.4;
+    transform: translateY(-0.3em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
