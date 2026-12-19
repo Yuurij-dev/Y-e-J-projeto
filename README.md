@@ -104,7 +104,20 @@ de blocos próprio ou pago.
      join (values ('EMAIL_DO_YURI', 'owner', 'Yuri'), ('EMAIL_DA_JULIA', 'partner', 'Júlia')) p (email, role, name)
        on p.email = u.email;
    ```
-6. Na Vercel, configure as variáveis de `.env.example`, com os mesmos dois e-mails.
+6. Na Vercel, configure as variáveis de `.env.example`, com os mesmos dois e-mails. `SUPABASE_SECRET_KEY` (chave
+   "secret" do projeto) deve ficar como **Sensitive** e nunca ganhar o prefixo `NEXT_PUBLIC_`.
+7. Faça o deploy e confira: entrar como Yuri e como Júlia, enviar uma foto, selar e desfazer uma cápsula.
+
+Não existem pastas nem dados de exemplo em produção: o livro começa vazio.
+
+## Verificação (fase 5)
+
+- `pnpm check` roda tipos, lint e testes; `pnpm test:db` roda os 66 testes de segurança do banco (RLS, cartas, cápsulas, storage).
+- Testado em navegador real (Chrome) com as duas contas, em 320, 390, 820 e 1280 px, sem rolagem horizontal, com
+  `prefers-reduced-motion`. Dois usuários diferentes conferiram que cartas, cápsulas e fotos respeitam as permissões.
+- `.github/workflows/ci.yml` repete essas verificações a cada push. Ele foi escrito mas **não foi executado** ainda.
+- A política de segurança de conteúdo (CSP) hoje só limita iframes, `base` e `object`. Endurecer mais exige liberar
+  os mapas do OpenStreetMap, o endereço do Supabase e imagens `blob:`/`data:`.
 
 ## Fases
 
@@ -112,7 +125,7 @@ de blocos próprio ou pago.
 - [x] 2. Experiência principal: abertura do livro, dashboard, memórias, fotos e sonhos
 - [x] 3. Planejamento: metas, calendário, mapa e roleta
 - [x] 4. Experiências especiais: cartas, cápsulas e "Hoje no nosso passado"
-- [ ] 5. Finalização e deploy
+- [x] 5. Finalização e deploy
 
 Pendência da fase 4, resolvida: ao desfazer uma cápsula selada, o servidor apaga as fotos com a chave secreta
 (`SUPABASE_SECRET_KEY`), porque o armazenamento só apaga o que a pessoa enxerga, e a cápsula selada esconde as

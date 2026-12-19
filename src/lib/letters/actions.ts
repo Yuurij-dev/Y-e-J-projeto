@@ -38,15 +38,23 @@ export async function attachLetterPhotos(id: string, paths: unknown, removed: un
   const { couple } = await requireSpace();
   if (!paths.every((p) => typeof p === "string" && isMediaPath(p, couple.id, "letters", id)) || !removed.every((p) => typeof p === "string")) return INVALID;
   const supabase = await createClient();
-  const { data } = await supabase.from("letters").select("media_paths").eq("id", id).maybeSingle();
+  const { data } = await supabase.from("letters").select("media_paths, read_at").eq("id", id).maybeSingle();
   if (!data) return { ok: false, message: GONE };
+  if (data.read_at) {
+    await removeMedia(paths);
+    return { ok: false, message: "Esta carta já foi lida e não pode mais ser editada." };
+  }
   const kept = data.media_paths.filter((p) => !removed.includes(p));
   if (kept.length + paths.length > MAX_LETTER_PHOTOS) {
     await removeMedia(paths);
     return { ok: false, message: `Cada carta guarda até ${MAX_LETTER_PHOTOS} fotos.` };
   }
-  const { error } = await supabase.from("letters").update({ media_paths: [...kept, ...paths] }).eq("id", id);
+  const { data: updated, error } = await supabase.from("letters").update({ media_paths: [...kept, ...paths] }).eq("id", id).is("read_at", null).select("id").maybeSingle();
   if (error) return { ok: false, message: databaseMessage(error) };
+  if (!updated) {
+    await removeMedia(paths);
+    return { ok: false, message: GONE };
+  }
   await removeMedia(data.media_paths.filter((p) => removed.includes(p)));
   revalidatePath("/", "layout");
   return { ok: true };
