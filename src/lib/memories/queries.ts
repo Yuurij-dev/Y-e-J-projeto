@@ -62,3 +62,13 @@ export async function getMemory(id: string): Promise<Memory | null> {
   if (error) throw new Error(`Falha ao ler a memória: ${error.message}`);
   return data ? (await present([data]))[0] : null;
 }
+
+/** "Hoje no nosso passado": memórias do mesmo dia e mês, de anos anteriores. */
+export async function memoriesOnThisDay(today: string) {
+  const monthDay = Number(today.slice(5, 7)) * 100 + Number(today.slice(8, 10));
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("memories").select(COLUMNS)
+    .eq("month_day", monthDay).lt("memory_date", today).order("memory_date", { ascending: false }).limit(12);
+  if (error) throw new Error(`Falha ao ler as memórias: ${error.message}`);
+  return present(data, 1);
+}

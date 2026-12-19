@@ -141,6 +141,28 @@ select pg_temp.sou('b');
 select is((select content from public.open_time_capsule((select v::uuid from ctx where k='capsula'))), 'segredo', 'cápsula abre na data');
 select ok(private.can_access_media(pg_temp.caminho('capsules/' || (select v from ctx where k='capsula') || '/a.jpg'), 'read'), 'fotos são liberadas com a cápsula');
 
+-- Funções da fase 4: cápsulas -----------------------------------------------------------
+select is((select cardinality(media_paths) from public.open_time_capsule((select v::uuid from ctx where k='capsula'))), 0, 'cápsula aberta devolve a lista de fotos');
+select pg_temp.sou('a');
+select throws_ok($$ select public.create_time_capsule('x', 'y', null, null, current_date - 1) $$, 'P0001', null, 'função não cria cápsula no passado');
+select throws_ok($$ select public.create_time_capsule('x', 'y', null, null, current_date) $$, 'P0001', null, 'cápsula não abre no próprio dia da criação');
+select lives_ok($$ insert into ctx select 'c2', public.create_time_capsule('Futuro 2', 'conteúdo', null, null, current_date + 30)::text $$, 'função cria cápsula futura');
+select throws_ok($$ select media_paths from time_capsules $$, '42501', null, 'lista de fotos não é legível direto');
+select lives_ok($$ select public.attach_capsule_media((select v::uuid from ctx where k='c2'),
+  array[pg_temp.caminho('capsules/' || (select v from ctx where k='c2') || '/a1b2c3d4-0000-4000-8000-000000000001.webp')]) $$, 'criador liga foto à cápsula selada');
+select throws_ok($$ select public.attach_capsule_media((select v::uuid from ctx where k='c2'),
+  array[pg_temp.caminho('capsules/' || (select v from ctx where k='capsula') || '/a1b2c3d4-0000-4000-8000-000000000002.webp')]) $$, 'P0001', null, 'foto de outra cápsula é recusada');
+select throws_ok($$ select public.attach_capsule_media((select v::uuid from ctx where k='c2'),
+  array[pg_temp.caminho('capsules/' || (select v from ctx where k='c2') || '/../x.webp')]) $$, 'P0001', null, 'caminho com .. é recusado');
+select throws_ok($$ delete from time_capsules $$, '42501', null, 'apagar direto não é permitido');
+select pg_temp.sou('b');
+select throws_ok($$ select public.attach_capsule_media((select v::uuid from ctx where k='c2'),
+  array[pg_temp.caminho('capsules/' || (select v from ctx where k='c2') || '/a1b2c3d4-0000-4000-8000-000000000003.webp')]) $$, 'P0002', null, 'B não liga foto à cápsula de A');
+select throws_ok($$ select public.delete_time_capsule((select v::uuid from ctx where k='c2')) $$, 'P0002', null, 'B não desfaz a cápsula de A');
+select pg_temp.sou('a');
+select is((select cardinality(public.delete_time_capsule((select v::uuid from ctx where k='c2')))), 1, 'criador desfaz a cápsula selada e recebe as fotos');
+select throws_ok($$ select public.delete_time_capsule((select v::uuid from ctx where k='capsula')) $$, 'P0002', null, 'cápsula já aberta não é desfeita');
+
 -- Estranho com conta não vê nada -----------------------------------------------------------
 select pg_temp.sou('c');
 select is((select count(*)::int from couples), 0, 'C não vê o espaço');

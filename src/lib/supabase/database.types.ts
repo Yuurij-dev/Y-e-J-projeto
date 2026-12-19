@@ -347,14 +347,14 @@ isOneToOne: false
                   ]
                 },"time_capsules": {
                   Row: {
-                    "content": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"expectations": string | null,"id": string,"opened_at": string | null,"opened_by": string | null,"opens_at": string,"personal_message": string | null,"title": string,"updated_at": string
+                    "content": string | null,"couple_id": string,"created_at": string,"created_by": string | null,"expectations": string | null,"id": string,"media_paths": (string)[],"opened_at": string | null,"opened_by": string | null,"opens_at": string,"personal_message": string | null,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"expectations"?: string | null,"id"?: string,"opened_at"?: string | null,"opened_by"?: string | null,"opens_at": string,"personal_message"?: string | null,"title": string,"updated_at"?: string
+                    "content"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"expectations"?: string | null,"id"?: string,"media_paths"?: (string)[],"opened_at"?: string | null,"opened_by"?: string | null,"opens_at": string,"personal_message"?: string | null,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"expectations"?: string | null,"id"?: string,"opened_at"?: string | null,"opened_by"?: string | null,"opens_at"?: string,"personal_message"?: string | null,"title"?: string,"updated_at"?: string
+                    "content"?: string | null,"couple_id"?: string,"created_at"?: string,"created_by"?: string | null,"expectations"?: string | null,"id"?: string,"media_paths"?: (string)[],"opened_at"?: string | null,"opened_by"?: string | null,"opens_at"?: string,"personal_message"?: string | null,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -374,18 +374,30 @@ isOneToOne: false
             "accept_couple_invite":
 { Args: { "p_display_name": string,"p_token": string }; Returns: string
                            },
+"attach_capsule_media":
+{ Args: { "p_capsule_id": string,"p_paths": (string)[] }; Returns: undefined
+                           },
+"capsule_media_to_delete":
+{ Args: { "p_capsule_id": string }; Returns: (string)[]
+                           },
 "create_couple":
 { Args: { "p_couple_name"?: string,"p_display_name": string }; Returns: string
                            },
 "create_couple_invite":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"create_time_capsule":
+{ Args: { "p_content": string,"p_expectations": string,"p_open_on": string,"p_personal_message": string,"p_title": string }; Returns: string
+                           },
+"delete_time_capsule":
+{ Args: { "p_capsule_id": string }; Returns: (string)[]
+                           },
 "mark_letter_read":
 { Args: { "p_letter_id": string }; Returns: string
                            },
 "open_time_capsule":
 { Args: { "p_capsule_id": string }; Returns: {
-              "content": string,"created_at": string,"created_by": string,"expectations": string,"id": string,"opened_at": string,"opened_by": string,"opens_at": string,"personal_message": string,"title": string
+              "content": string,"created_at": string,"created_by": string,"expectations": string,"id": string,"media_paths": (string)[],"opened_at": string,"opened_by": string,"opens_at": string,"personal_message": string,"title": string
             }[]
                            },
 "revoke_couple_invites":

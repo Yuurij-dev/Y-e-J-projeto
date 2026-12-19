@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { Filters, hrefBuilder } from "@/components/book/filters";
 import { DreamDialog } from "@/components/dreams/dream-dialog";
 import { CelebrationProvider, DreamProgress } from "@/components/dreams/dream-progress";
@@ -84,11 +85,14 @@ function DreamEntry({ dream, coupleId, today }: { dream: Dream; coupleId: string
         <p className="mt-1 text-sm">{details}</p>
         {dream.description && <p className="mt-3 max-w-prose leading-relaxed break-words whitespace-pre-line">{dream.description}</p>}
         {dream.achievedOn && <p className="mt-3 font-phrase text-xl italic">Realizado em {formatLongDate(dream.achievedOn)}</p>}
+        {dream.status === "done" && dream.memoryId && (
+          <Link href={`/historia/${dream.memoryId}`} className="mt-2 inline-flex min-h-11 items-center underline underline-offset-4">Ver a memória deste dia</Link>
+        )}
         {dream.status === "done" && dream.report && (
           <p className="mt-2 max-w-prose border-l-2 border-bordeaux pl-4 leading-relaxed break-words whitespace-pre-line">{dream.report}</p>
         )}
         <div className="mt-4 -ml-1 flex flex-wrap gap-2">
-          <DreamProgress dream={dream} today={today} />
+          <DreamProgress dream={dream} today={today} coupleId={coupleId} />
           <DreamDialog coupleId={coupleId} dream={dream} />
           <ConfirmDelete action={deleteDream.bind(null, dream.id)} title="Apagar este sonho?"
             description="Ele some da lista de vocês dois. Não dá para desfazer." confirm="Apagar sonho" />

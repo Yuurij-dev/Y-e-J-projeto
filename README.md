@@ -71,6 +71,19 @@ OpenStreetMap exige), por isso essas chamadas usam `referrerPolicy: "strict-orig
 completo das páginas nunca sai, e as fotos e dados do livro não passam por lá. Para uso intenso, troque por um servidor
 de blocos próprio ou pago.
 
+## Capítulos da fase 4
+
+- **Nossas cartas** (`/cartas`): cada carta vai de uma pessoa para a outra (o destinatário é definido no servidor).
+  Só quem escreveu e quem recebe a leem (RLS). Quando a outra pessoa abre, a carta fica marcada como lida e deixa de
+  poder ser editada. Fotos opcionais, em armazenamento privado.
+- **Cápsulas do tempo** (`/cartas?aba=capsulas`): o conteúdo e as fotos ficam selados no banco até a data. A data é
+  validada no servidor (`create_time_capsule`, no fuso do casal) e o conteúdo só sai por `open_time_capsule`, que
+  recusa antes do dia. Nem quem criou consegue ler antes. Só dá para desfazer enquanto selada.
+- **Hoje no nosso passado**: no cantinho, as memórias do mesmo dia e mês em anos anteriores.
+- **Sonhos → memórias**: ao marcar um sonho como realizado dá para criar a memória (com fotos) em Nossa história;
+  o sonho passa a apontar para ela.
+- O cantinho avisa quando há carta ainda não lida ou cápsula pronta para abrir.
+
 ## Publicar
 
 1. Crie um projeto no Supabase e rode `pnpm supabase link` e `pnpm supabase db push`.
@@ -98,8 +111,9 @@ de blocos próprio ou pago.
 - [x] 1. Fundação: identidade visual, banco, segurança e autenticação
 - [x] 2. Experiência principal: abertura do livro, dashboard, memórias, fotos e sonhos
 - [x] 3. Planejamento: metas, calendário, mapa e roleta
-- [ ] 4. Experiências especiais: cartas, cápsulas e "Hoje no nosso passado"
+- [x] 4. Experiências especiais: cartas, cápsulas e "Hoje no nosso passado"
 - [ ] 5. Finalização e deploy
 
-Pendência conhecida para a fase 4: ao apagar uma cápsula ainda selada, as fotos dela continuam no
-armazenamento, inacessíveis, porque nem o criador pode listá-las. Será preciso uma limpeza no servidor.
+Pendência da fase 4, resolvida: ao desfazer uma cápsula selada, o servidor apaga as fotos com a chave secreta
+(`SUPABASE_SECRET_KEY`), porque o armazenamento só apaga o que a pessoa enxerga, e a cápsula selada esconde as
+fotos até de quem a criou. O banco autoriza a exclusão antes (`delete_time_capsule`); a chave só existe no servidor.

@@ -1,5 +1,5 @@
 export const BUCKET = "mundinho";
-export type MediaArea = "couple" | "memories" | "dreams" | "places";
+export type MediaArea = "couple" | "memories" | "dreams" | "places" | "letters" | "capsules";
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 export const isUuid = (value: unknown): value is string =>

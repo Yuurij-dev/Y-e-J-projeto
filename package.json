@@ -10,6 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:db": "supabase test db",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
     "db:start": "supabase start -x vector,logflare,realtime,edge-runtime,imgproxy,supavisor",
     "db:stop": "supabase stop",
     "db:types": "supabase gen types typescript > src/lib/supabase/database.types.ts"

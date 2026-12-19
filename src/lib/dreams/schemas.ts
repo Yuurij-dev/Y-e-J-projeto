@@ -25,3 +25,6 @@ export const achieveSchema = z.object({
   achievedOn: z.iso.date("Informe a data.").refine((v) => v <= todayIn(), "Essa data ainda não chegou."),
   report: z.string().trim().max(20000, "O texto passou de 20 mil caracteres."),
 });
+
+export const achieveFormSchema = achieveSchema.extend({ asMemory: z.boolean() });
+export type AchieveFormInput = z.infer<typeof achieveFormSchema>;

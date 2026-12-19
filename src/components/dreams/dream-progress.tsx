@@ -3,11 +3,11 @@
 import { createContext, use, useCallback, useLayoutEffect, useState, useTransition, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
-import { ActionForm } from "@/components/form/action-form";
 import { Divider, WaxSeal } from "@/components/ornaments";
+import { AchieveForm } from "./achieve-form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { achieveDream, moveDream } from "@/lib/dreams/actions";
+import { moveDream } from "@/lib/dreams/actions";
 import type { Dream } from "@/lib/dreams/queries";
 
 const Celebrate = createContext<(title: string) => void>(() => {});
@@ -55,7 +55,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
 /** Abre a celebração do livro (a mesma dos sonhos realizados). */
 export const useCelebrate = () => use(Celebrate);
 
-export function DreamProgress({ dream, today }: { dream: Dream; today: string }) {
+export function DreamProgress({ dream, today, coupleId }: { dream: Dream; today: string; coupleId: string }) {
   const celebrate = use(Celebrate);
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -76,12 +76,7 @@ export function DreamProgress({ dream, today }: { dream: Dream; today: string })
         <DialogTrigger render={<Button variant={dream.status === "planning" ? "default" : "ghost"} />}>Realizamos!</DialogTrigger>
         <DialogContent className="paper max-h-[calc(100dvh-2rem)] gap-6 overflow-y-auto p-6 text-base sm:max-w-lg sm:p-8">
           <DialogTitle className="pr-8 font-title text-2xl leading-snug break-words text-wine">{dream.title}</DialogTitle>
-          <ActionForm schema="achieveSchema" action={achieveDream.bind(null, dream.id)} success="toast"
-            submit="Marcar como realizado" pending="Salvando…" onDone={() => { setOpen(false); celebrate(dream.title); }}
-            fields={[
-              { name: "achievedOn", label: "Quando aconteceu", type: "date", defaultValue: today },
-              { name: "report", label: "Como foi (opcional)", type: "textarea", defaultValue: dream.report ?? "" },
-            ]} />
+          <AchieveForm dream={dream} coupleId={coupleId} today={today} onDone={() => { setOpen(false); celebrate(dream.title); }} />
         </DialogContent>
       </Dialog>
     </>

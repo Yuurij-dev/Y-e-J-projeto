@@ -12,7 +12,9 @@ import { requireSpace } from "@/lib/auth/session";
 import { daysBetween, formatDayMonth, formatLongDate, nextAnniversary, todayIn } from "@/lib/dates";
 import { listDreams } from "@/lib/dreams/queries";
 import { signMedia } from "@/lib/media/sign";
-import { latestMemories } from "@/lib/memories/queries";
+import { countReadyCapsules } from "@/lib/capsules/queries";
+import { countUnread } from "@/lib/letters/queries";
+import { latestMemories, memoriesOnThisDay } from "@/lib/memories/queries";
 import { createClient } from "@/lib/supabase/server";
 import { PageSkeleton } from "@/components/skeletons/page-skeleton";
 
@@ -52,9 +54,10 @@ export default function CornerPage() {
 async function CornerContent() {
   const space = await requireSpace();
   const { couple, me, partner } = space;
-  const [memories, dreams, quotes, signed] = await Promise.all([
+  const [memories, dreams, quotes, signed, unread, ready, pastDays] = await Promise.all([
     latestMemories(3), listDreams({ open: true, limit: 4 }), listQuotes(),
     signMedia(couple.featured_photo_path ? [couple.featured_photo_path] : []),
+    countUnread(), countReadyCapsules(), memoriesOnThisDay(todayIn(couple.timezone)),
   ]);
   const photo = couple.featured_photo_path ? signed.get(couple.featured_photo_path)?.full ?? null : null;
   const today = todayIn(couple.timezone);
@@ -93,6 +96,35 @@ async function CornerContent() {
         </div>
         <FeaturedPhoto coupleId={couple.id} url={photo} />
       </section>
+
+      {(unread > 0 || ready > 0) && (
+        <aside aria-label="Para abrir" className="mt-12 grid gap-2 border-l-2 border-bordeaux pl-4">
+          {unread > 0 && <p className="leading-relaxed">{unread === 1 ? "Você tem uma carta ainda não lida." : `Você tem ${unread} cartas ainda não lidas.`} <Link href="/cartas" className={more}>Ler agora</Link></p>}
+          {ready > 0 && <p className="leading-relaxed">{ready === 1 ? "Uma cápsula do tempo já pode ser aberta." : `${ready} cápsulas do tempo já podem ser abertas.`} <Link href="/cartas?aba=capsulas" className={more}>Abrir</Link></p>}
+        </aside>
+      )}
+
+      {pastDays.length > 0 && (
+        <section aria-labelledby="passado" className="mt-14">
+          <h2 id="passado" className={heading}>Hoje no nosso passado</h2>
+          <ul className="mt-5 grid gap-6 sm:grid-cols-3">
+            {pastDays.map((memory) => {
+              const years = Number(todayIn(couple.timezone).slice(0, 4)) - Number(memory.date.slice(0, 4));
+              return (
+                <li key={memory.id}>
+                  <Link href={`/historia/${memory.id}`} className="group flex items-center gap-4 sm:block">
+                    {memory.media[0] && <Print square media={memory.media[0]} alt="" className="w-24 shrink-0 sm:mb-4 sm:w-full" />}
+                    <span className="min-w-0">
+                      <span className="block font-phrase text-lg italic">{years === 1 ? "Há 1 ano" : `Há ${years} anos`}, {formatLongDate(memory.date)}</span>
+                      <span className="line-clamp-3 font-title text-lg leading-snug break-words text-wine group-hover:underline group-hover:underline-offset-4">{memory.title}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
 
       <section aria-label="Uma frase para nós" className="frame-ink mt-16 text-center [--frame:36px] sm:[--frame:56px]">
         <p className="mx-auto max-w-2xl py-3 font-phrase text-2xl leading-snug text-balance break-words whitespace-pre-line italic sm:text-3xl">{quote?.content ?? book.motto}</p>

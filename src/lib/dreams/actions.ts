@@ -70,6 +70,26 @@ export async function achieveDream(id: string, input: unknown): Promise<ActionRe
   return { ok: true };
 }
 
+/** Cria em Nossa história a memória de um sonho realizado e a liga a ele. Pode ser chamada de novo sem duplicar. */
+export async function createMemoryFromDream(id: string): Promise<ActionResult<string>> {
+  if (!isUuid(id)) return INVALID;
+  await requireSpace();
+  const supabase = await createClient();
+  const { data: dream, error } = await supabase.from("dreams")
+    .select("title, achieved_on, experience_report, memory_id").eq("id", id).eq("status", "done").maybeSingle();
+  if (error) return { ok: false, message: databaseMessage(error) };
+  if (!dream?.achieved_on) return GONE;
+  if (dream.memory_id) return { ok: true, data: dream.memory_id };
+  const { data: memory, error: insertError } = await supabase.from("memories")
+    .insert({ title: dream.title, description: dream.experience_report, memory_date: dream.achieved_on, category: "achievements" })
+    .select("id").single();
+  if (insertError) return { ok: false, message: databaseMessage(insertError) };
+  const { error: linkError } = await supabase.from("dreams").update({ memory_id: memory.id }).eq("id", id);
+  if (linkError) return { ok: false, message: databaseMessage(linkError) };
+  revalidatePath("/", "layout");
+  return { ok: true, data: memory.id };
+}
+
 export async function deleteDream(id: string): Promise<ActionResult> {
   if (!isUuid(id)) return INVALID;
   await requireSpace();
