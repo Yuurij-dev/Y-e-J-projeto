@@ -40,19 +40,20 @@ export async function attachLetterPhotos(id: string, paths: unknown, removed: un
   const supabase = await createClient();
   const { data } = await supabase.from("letters").select("media_paths, read_at").eq("id", id).maybeSingle();
   if (!data) return { ok: false, message: GONE };
+  const fresh = paths.filter((p) => !data.media_paths.includes(p));
   if (data.read_at) {
-    await removeMedia(paths);
+    await removeMedia(fresh);
     return { ok: false, message: "Esta carta já foi lida e não pode mais ser editada." };
   }
   const kept = data.media_paths.filter((p) => !removed.includes(p));
   if (kept.length + paths.length > MAX_LETTER_PHOTOS) {
-    await removeMedia(paths);
+    await removeMedia(fresh);
     return { ok: false, message: `Cada carta guarda até ${MAX_LETTER_PHOTOS} fotos.` };
   }
   const { data: updated, error } = await supabase.from("letters").update({ media_paths: [...kept, ...paths] }).eq("id", id).is("read_at", null).select("id").maybeSingle();
   if (error) return { ok: false, message: databaseMessage(error) };
   if (!updated) {
-    await removeMedia(paths);
+    await removeMedia(fresh);
     return { ok: false, message: GONE };
   }
   await removeMedia(data.media_paths.filter((p) => removed.includes(p)));

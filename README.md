@@ -112,7 +112,7 @@ Não existem pastas nem dados de exemplo em produção: o livro começa vazio.
 
 ## Verificação (fase 5)
 
-- `pnpm check` roda tipos, lint e testes; `pnpm test:db` roda os 66 testes de segurança do banco (RLS, cartas, cápsulas, storage).
+- `pnpm check` roda tipos, lint e testes; `pnpm test:db` roda os 68 testes de segurança do banco (RLS, cartas, cápsulas, storage).
 - Testado em navegador real (Chrome) com as duas contas, em 320, 390, 820 e 1280 px, sem rolagem horizontal, com
   `prefers-reduced-motion`. Dois usuários diferentes conferiram que cartas, cápsulas e fotos respeitam as permissões.
 - `.github/workflows/ci.yml` repete essas verificações a cada push. Ele foi escrito mas **não foi executado** ainda.

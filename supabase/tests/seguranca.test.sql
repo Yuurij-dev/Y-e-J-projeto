@@ -131,6 +131,10 @@ select pg_temp.sou('b');
 select ok(private.can_access_media(pg_temp.caminho('letters/33333333-0000-4000-8000-000000000001/a.jpg'), 'read'), 'destinatário vê foto da carta');
 select ok(not private.can_access_media(pg_temp.caminho('letters/33333333-0000-4000-8000-000000000001/a.jpg'), 'write'), 'destinatário não altera foto da carta');
 select ok(not private.can_access_media(pg_temp.caminho('capsules/' || (select v from ctx where k='capsula') || '/a.jpg'), 'write'), 'B não mexe na cápsula de A');
+select pg_temp.sou('a');
+select ok(not private.can_access_media(pg_temp.caminho('letters/33333333-0000-4000-8000-000000000001/a.jpg'), 'write'), 'autor não envia foto em carta já lida');
+select ok(private.can_access_media(pg_temp.caminho('letters/33333333-0000-4000-8000-000000000001/a.jpg'), 'delete'), 'autor ainda apaga os arquivos da carta lida');
+select pg_temp.sou('b');
 
 -- Passada a data, abre.
 reset role;
