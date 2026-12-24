@@ -31,7 +31,8 @@ async function LetterContent({ params }: PageProps<"/cartas/[id]">) {
     <article className="mx-auto max-w-3xl">
       {!mine && !letter.read && <MarkRead id={letter.id} />}
       <Link href={mine ? "/cartas?aba=enviadas" : "/cartas"} className="inline-flex min-h-11 items-center underline underline-offset-4">Voltar às cartas</Link>
-      <p className="mt-4 font-phrase text-xl italic">{formatLongDate(letter.date)}</p>
+      <p className="mt-4 text-sm">{mine ? `Carta que você enviou para ${recipient}` : `Carta recebida de ${author}`}</p>
+      <p className="mt-1 font-phrase text-xl italic">{formatLongDate(letter.date)}</p>
       <h1 className="mt-1 font-title text-3xl leading-tight break-words text-wine sm:text-4xl">{letter.title}</h1>
       <Divider className="my-6" />
       <p className="font-script text-3xl text-bordeaux">Para {recipient}</p>

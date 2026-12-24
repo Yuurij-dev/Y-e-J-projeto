@@ -8,7 +8,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { requireSpace } from "@/lib/auth/session";
 import { listCapsules, type CapsuleSummary } from "@/lib/capsules/queries";
 import { daysBetween, formatLongDate, todayIn } from "@/lib/dates";
-import { listLetters, type LetterSummary } from "@/lib/letters/queries";
+import { countUnread, listLetters, type LetterSummary } from "@/lib/letters/queries";
 
 export const metadata: Metadata = { title: "Nossas cartas" };
 
@@ -24,9 +24,10 @@ async function LettersContent({ searchParams }: PageProps<"/cartas">) {
   const { aba } = await searchParams;
   const tab: Tab = aba === "enviadas" || aba === "capsulas" ? aba : "recebidas";
   const today = todayIn(couple.timezone);
-  const [letters, capsules] = await Promise.all([
+  const [letters, capsules, unread] = await Promise.all([
     tab === "capsulas" ? [] : listLetters(tab === "enviadas" ? "sent" : "received"),
     tab === "capsulas" ? listCapsules() : [],
+    countUnread(),
   ]);
   const name = (id: string) => (id === me.user_id ? me.display_name : (partner?.display_name ?? "Quem escreveu"));
 
@@ -42,7 +43,7 @@ async function LettersContent({ searchParams }: PageProps<"/cartas">) {
       <Divider className="my-6" />
       <div className="mb-8 border-b border-gold-ink/50 pb-3">
         <Filters label="Cartas e cápsulas" choices={(Object.keys(tabs) as Tab[]).map((key) => ({
-          label: tabs[key], href: key === "recebidas" ? "/cartas" : `/cartas?aba=${key}`, active: key === tab,
+          label: key === "recebidas" && unread > 0 ? `Recebidas (${unread} ${unread === 1 ? "nova" : "novas"})` : tabs[key], href: key === "recebidas" ? "/cartas" : `/cartas?aba=${key}`, active: key === tab,
         }))} />
       </div>
       {tab === "capsulas" ? <Capsules capsules={capsules} today={today} tz={couple.timezone} /> : <Letters letters={letters} sent={tab === "enviadas"} name={name} />}
@@ -74,9 +75,9 @@ function Letters({ letters, sent, name }: { letters: LetterSummary[]; sent: bool
             <span className="block font-phrase text-lg italic">{formatLongDate(l.date)}</span>
             <span className="block font-title text-xl break-words text-wine group-hover:underline group-hover:underline-offset-4">{l.title}</span>
             <span className="block text-sm">
-              {sent ? `Para ${name(l.recipientId)}` : `De ${name(l.authorId)}`}
-              {!sent && !l.read && <strong className="ml-3 text-bordeaux">Ainda não lida</strong>}
-              {sent && <span className="ml-3">{l.read ? "Já lida" : "Ainda não lida"}</span>}
+              {sent ? `Enviada por você para ${name(l.recipientId)}` : `Recebida de ${name(l.authorId)}`}
+              {!sent && !l.read && <strong className="ml-3 rounded-full bg-bordeaux px-2.5 py-0.5 text-xs text-parchment">Nova</strong>}
+              {sent && <span className="ml-3">{l.read ? "Já foi lida" : "Entregue, ainda não lida"}</span>}
             </span>
           </Link>
         </li>

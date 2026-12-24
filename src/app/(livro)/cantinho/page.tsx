@@ -70,9 +70,31 @@ async function CornerContent() {
 
   return (
     <div className="mx-auto max-w-5xl">
+      {(unread > 0 || ready > 0) && (
+        <aside aria-label="Para abrir" className="mb-10 grid gap-3 rounded-sm border border-bordeaux/60 bg-parchment/40 p-4 shadow-sm">
+          {unread > 0 && (
+            <Link href="/cartas" className="group flex min-h-11 items-center gap-3">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-bordeaux text-lg text-parchment">✉</span>
+              <span className="leading-snug">
+                <strong className="block text-wine">{unread === 1 ? "Você recebeu uma carta" : `Você recebeu ${unread} cartas`}</strong>
+                <span className="text-sm underline-offset-4 group-hover:underline">Ainda não lida. Toque para ler agora.</span>
+              </span>
+            </Link>
+          )}
+          {ready > 0 && (
+            <Link href="/cartas?aba=capsulas" className="group flex min-h-11 items-center gap-3">
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-bordeaux text-lg text-parchment">⌛</span>
+              <span className="leading-snug">
+                <strong className="block text-wine">{ready === 1 ? "Uma cápsula do tempo já pode ser aberta" : `${ready} cápsulas do tempo já podem ser abertas`}</strong>
+                <span className="text-sm underline-offset-4 group-hover:underline">Toque para abrir.</span>
+              </span>
+            </Link>
+          )}
+        </aside>
+      )}
       <section className="grid items-center gap-10 md:grid-cols-[1fr_minmax(0,21rem)]">
         <div className="min-w-0">
-          <h1 className="font-title text-3xl leading-tight text-balance text-wine sm:text-5xl">Bem-vindos ao nosso mundinho</h1>
+          <h1 className="font-title text-3xl leading-tight text-balance text-wine sm:text-5xl">Bem-vindo, {me.display_name}</h1>
           <p className="mt-4 font-phrase text-2xl break-words italic">
             Era uma vez... {partner ? `${me.display_name} e ${partner.display_name}` : me.display_name}.
           </p>
@@ -102,13 +124,6 @@ async function CornerContent() {
         </div>
         <FeaturedPhoto coupleId={couple.id} url={photo} />
       </section>
-
-      {(unread > 0 || ready > 0) && (
-        <aside aria-label="Para abrir" className="mt-12 grid gap-2 border-l-2 border-bordeaux pl-4">
-          {unread > 0 && <p className="leading-relaxed">{unread === 1 ? "Você tem uma carta ainda não lida." : `Você tem ${unread} cartas ainda não lidas.`} <Link href="/cartas" className={more}>Ler agora</Link></p>}
-          {ready > 0 && <p className="leading-relaxed">{ready === 1 ? "Uma cápsula do tempo já pode ser aberta." : `${ready} cápsulas do tempo já podem ser abertas.`} <Link href="/cartas?aba=capsulas" className={more}>Abrir</Link></p>}
-        </aside>
-      )}
 
       {pastDays.length > 0 && (
         <section aria-labelledby="passado" className="mt-14">
