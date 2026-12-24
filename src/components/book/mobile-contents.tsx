@@ -14,7 +14,7 @@ export function MobileContents({ badges }: { badges?: Record<string, number> }) 
         <BookOpenIcon aria-hidden="true" /> Sumário
         {badges && Object.values(badges).some((n) => n > 0) && <span aria-hidden="true" className="size-2 rounded-full bg-gold" />}
       </DialogTrigger>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto bg-night-soft p-6 text-warm-white">
+      <DialogContent className="leather max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 text-warm-white">
         <DialogTitle className="font-title text-xl text-gold">Sumário</DialogTitle>
         <TableOfContents onNavigate={() => setOpen(false)} badges={badges} />
       </DialogContent>

@@ -20,14 +20,12 @@ function Star({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return <path d={STAR} transform={`translate(${x} ${y}) scale(${s})`} fill="currentColor" stroke="none" />;
 }
 
+/** Divisória dourada entre os conteúdos. */
 export function Divider({ className }: { className?: string }) {
   return (
-    <Drawing viewBox="0 0 240 24" className={cn("h-6 w-60 max-w-full text-gold-ink", className)}>
-      <path d="M4 12H84M156 12H236" />
-      <path d="M84 12C92 12 94 4 101 5C107 6 105 13 100 12M84 12C92 12 94 20 101 19M156 12C148 12 146 20 139 19C133 18 135 11 140 12M156 12C148 12 146 4 139 5" />
-      <Star x={120} y={12} />
-      <circle cx="4" cy="12" r="1.5" fill="currentColor" /><circle cx="236" cy="12" r="1.5" fill="currentColor" />
-    </Drawing>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/assets/ornaments/divisor-2.webp" width={1000} height={80} alt="" aria-hidden="true" loading="lazy"
+      className={cn("h-auto w-72 max-w-full select-none", className)} />
   );
 }
 

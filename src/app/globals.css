@@ -94,14 +94,8 @@
 
   color: var(--foreground);
   background-color: var(--background);
-  background-image: url("/ornaments/paper.svg");
-}
-
-/* Sombra da lombada, onde a página encontra a encadernação. */
-@media (width >= 64rem) {
-  .paper-bound {
-    background-image: linear-gradient(90deg, #604b3e66, transparent 4.5rem), url("/ornaments/paper.svg");
-  }
+  background-image: url("/assets/textures/papel-envelhecido.webp");
+  background-size: 760px auto;
 }
 
 @layer base {
@@ -125,9 +119,67 @@
 
 @layer components {
   .leather {
-    background-color: #702d3d;
-    background-image: url("/ornaments/leather.svg");
-    background-blend-mode: multiply;
+    background-color: #5a1a28;
+    background-image: linear-gradient(#3a0a1488, #3a0a1455), url("/assets/textures/couro-bordo.webp");
+    background-size: auto, 560px auto;
+  }
+  /* O livro: capa de couro, miolo de páginas e a mesa em volta. */
+  .book {
+    position: relative;
+    border-radius: 10px;
+    padding: 0.7rem;
+    box-shadow: 0 30px 60px -12px #000c, 0 0 0 1px #1a0810, inset 0 0 0 1px #d6b77933, inset 0 2px 6px #ffffff14;
+  }
+  .book::before {
+    content: "";
+    position: absolute;
+    inset: 0.32rem;
+    border: 1px solid #d6b77966;
+    border-radius: 7px;
+    pointer-events: none;
+  }
+  /* Miolo: bordas de papel empilhadas e sombra do envelhecimento. */
+  .spread {
+    position: relative;
+    border-radius: 2px 5px 5px 2px;
+    overflow-x: clip;
+    box-shadow:
+      inset 0 0 70px #7a552b40, inset 0 0 8px #4a2c1066,
+      1px 1px 0 #e6d6b3, 2px 2px 0 #a8946c, 3px 3px 0 #e1d0ab, 4px 4px 0 #9d8860, 5px 5px 0 #d9c6a0, 6px 7px 0 #7e6b48,
+      10px 14px 22px #0008;
+  }
+  /* Lombada: a dobra no centro, com a luz caindo dos dois lados. */
+  .gutter {
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    left: 50%;
+    z-index: 1;
+    width: 6rem;
+    translate: -50% 0;
+    background:
+      linear-gradient(90deg, transparent, #5a381a24 32%, #3a200c59 49%, #1f0f0575 50%, #3a200c59 51%, #5a381a24 68%, transparent);
+    mix-blend-mode: multiply;
+  }
+  .page-edge-l { box-shadow: inset 14px 0 18px -10px #3a200c55; }
+  /* Folha que vira ao trocar de capítulo, girando na lombada. */
+  .page-leaf {
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    transform-origin: left center;
+    background:
+      linear-gradient(90deg, #3a200c40, transparent 18%, transparent 80%, #3a200c30),
+      url("/assets/textures/papel-envelhecido.webp") 0 0 / 760px auto;
+    box-shadow: 8px 0 24px #0005;
+    animation: leaf 0.85s cubic-bezier(0.55, 0.05, 0.25, 1) both;
+    backface-visibility: hidden;
+  }
+  @media (width >= 64rem) {
+    .page-leaf { left: 50%; }
   }
   /* Moldura ornamentada: cantos e filetes num único border-image. */
   .frame-gold,
@@ -173,18 +225,21 @@
 @media (prefers-reduced-motion: reduce) { .mundinho-pin svg { transition: none; } }
 
 /* Virada de página e marcador de capítulo */
-@keyframes page-turn {
-  from { opacity: 0; transform: perspective(1800px) rotateY(-7deg) translateX(18px); }
-  to { opacity: 1; transform: none; }
+@keyframes leaf {
+  0% { transform: perspective(2400px) rotateY(0deg); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: perspective(2400px) rotateY(-178deg); opacity: 0; }
 }
-.page-turn {
-  transform-origin: left center;
-  animation: page-turn 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+@keyframes reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
+.page-turn { animation: reveal 0.7s ease-out both; }
 .bookmark {
   position: absolute;
   top: 0;
-  right: 1.25rem;
+  right: 5rem;
+  z-index: 5;
   display: grid;
   place-items: start center;
   width: 2rem;
@@ -199,8 +254,9 @@
   pointer-events: none;
 }
 @media (min-width: 640px) {
-  .bookmark { right: 3rem; width: 2.4rem; height: 4.2rem; font-size: 0.95rem; }
+  .bookmark { right: 9rem; width: 2.4rem; height: 4.2rem; font-size: 0.95rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-turn { animation: none; }
+  .page-turn, .page-leaf { animation: none; }
+  .page-leaf { display: none; }
 }

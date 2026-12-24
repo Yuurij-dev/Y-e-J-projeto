@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { Art } from "@/components/book/art";
 import { Filters } from "@/components/book/filters";
 import { Divider, SealedLetter } from "@/components/ornaments";
 import { PageSkeleton } from "@/components/skeletons/page-skeleton";
@@ -68,16 +69,19 @@ function Letters({ letters, sent, name }: { letters: LetterSummary[]; sent: bool
       : <Empty title="Nenhuma carta por aqui" text="Quando alguém escrever para você, a carta aparece nesta página." />;
   }
   return (
-    <ul className="divide-y divide-gold-ink/40">
+    <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
       {letters.map((l) => (
         <li key={l.id}>
-          <Link href={`/cartas/${l.id}`} className="group block py-5">
+          <Link href={`/cartas/${l.id}`} className="group grid min-h-11 grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[8.5rem_1fr]">
+            <Art name={!sent && !l.read ? "envelopeFechado" : "envelopeAberto"} className="w-full -rotate-3 drop-shadow-lg transition-transform group-hover:-translate-y-1 group-hover:rotate-0" />
+            <span>
             <span className="block font-phrase text-lg italic">{formatLongDate(l.date)}</span>
             <span className="block font-title text-xl break-words text-wine group-hover:underline group-hover:underline-offset-4">{l.title}</span>
             <span className="block text-sm">
               {sent ? `Enviada por você para ${name(l.recipientId)}` : `Recebida de ${name(l.authorId)}`}
               {!sent && !l.read && <strong className="ml-3 rounded-full bg-bordeaux px-2.5 py-0.5 text-xs text-parchment">Nova</strong>}
               {sent && <span className="ml-3">{l.read ? "Já foi lida" : "Entregue, ainda não lida"}</span>}
+            </span>
             </span>
           </Link>
         </li>
@@ -89,7 +93,7 @@ function Letters({ letters, sent, name }: { letters: LetterSummary[]; sent: bool
 function Capsules({ capsules, today, tz }: { capsules: CapsuleSummary[]; today: string; tz: string }) {
   if (capsules.length === 0) return <Empty title="Nenhuma cápsula ainda" text="Guardem um pedaço de hoje para reabrir no futuro. Ela fica selada até o dia que escolherem." />;
   return (
-    <ul className="divide-y divide-gold-ink/40">
+    <ul className="grid gap-x-8 gap-y-10 sm:grid-cols-2">
       {capsules.map((c) => {
         const on = todayIn(tz, new Date(c.opensAt));
         const left = daysBetween(today, on);
@@ -97,9 +101,12 @@ function Capsules({ capsules, today, tz }: { capsules: CapsuleSummary[]; today: 
           : left <= 0 ? "Pronta para abrir" : `Abre em ${formatLongDate(on)}, ${left === 1 ? "falta 1 dia" : `faltam ${left} dias`}`;
         return (
           <li key={c.id}>
-            <Link href={`/cartas/capsulas/${c.id}`} className="group block py-5">
-              <span className="block font-title text-xl break-words text-wine group-hover:underline group-hover:underline-offset-4">{c.title}</span>
-              <span className={`block text-sm ${!c.openedAt && left <= 0 ? "font-bold text-bordeaux" : ""}`}>{status}</span>
+            <Link href={`/cartas/capsulas/${c.id}`} className="group grid min-h-11 grid-cols-[7.5rem_1fr] items-center gap-4 sm:grid-cols-[8.5rem_1fr]">
+              <Art name="envelopeLaco" className="w-full rotate-2 drop-shadow-lg transition-transform group-hover:-translate-y-1 group-hover:rotate-0" />
+              <span>
+                <span className="block font-title text-xl break-words text-wine group-hover:underline group-hover:underline-offset-4">{c.title}</span>
+                <span className={`block text-sm ${!c.openedAt && left <= 0 ? "font-bold text-bordeaux" : ""}`}>{status}</span>
+              </span>
             </Link>
           </li>
         );

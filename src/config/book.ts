@@ -4,6 +4,7 @@ export const book = {
   couple: "Yuri & Júlia",
   initials: ["Y", "J"],
   opening: "Era uma vez... nós.",
+  subtitle: "Uma história para sempre",
   writing: "Nossa história ainda está sendo escrita.",
   motto: "Algumas histórias são escritas em livros. A nossa, nós escrevemos juntos.",
 } as const;

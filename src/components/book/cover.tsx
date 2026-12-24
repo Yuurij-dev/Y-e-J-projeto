@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { OpenBook } from "@/components/ornaments";
+import { Art, TwinHearts } from "@/components/book/art";
 import { ButtonLink } from "@/components/ui/button-link";
 import { book } from "@/config/book";
 import { cn } from "@/lib/utils";
@@ -44,12 +44,12 @@ export function Cover() {
           <div aria-hidden="true" className="absolute inset-y-0 left-0 w-[7%] bg-linear-to-r from-black/45 via-black/10 to-black/35" />
           <div aria-hidden="true" className="frame-gold pointer-events-none absolute inset-y-[3.5%] right-[4%] left-[10%]" />
           <div className="pl-[6%]">
-            <h1 className="font-title text-[clamp(1.5rem,6.5vmin,2.6rem)] leading-tight">Nosso<br />Mundinho</h1>
-            <p className="mt-2 font-script text-[clamp(1.5rem,5vmin,2.1rem)] text-warm-white">{book.couple}</p>
+            <TwinHearts className="mx-auto mb-3 w-[30%] text-gold" />
+            <h1 className="font-script text-[clamp(2.4rem,10vmin,4rem)] leading-[0.95]">Nosso<br />Mundinho</h1>
           </div>
-          <OpenBook className="w-[72%] translate-x-[4%] [--book-fill:#401c2b]" />
+          <Art name="rosa" className="w-[58%] translate-x-[4%] drop-shadow-lg" />
           <div className="relative pl-[6%]">
-            <p className="font-phrase text-[clamp(1.2rem,3.6vmin,1.6rem)] text-warm-white italic">{book.opening}</p>
+            <p className="font-phrase text-[clamp(1.2rem,3.6vmin,1.6rem)] text-warm-white italic">{book.subtitle}</p>
             <ButtonLink href="/cantinho" size="lg" className="mt-4" onClick={open} aria-disabled={opening || undefined}>Abrir nosso livro</ButtonLink>
           </div>
         </div>
