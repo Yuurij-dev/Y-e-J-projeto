@@ -9,7 +9,8 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { book } from "@/config/book";
 import { dreamCategories, dreamStatuses } from "@/config/labels";
 import { requireSpace } from "@/lib/auth/session";
-import { daysBetween, formatDayMonth, formatLongDate, nextAnniversary, todayIn } from "@/lib/dates";
+import { daysBetween, elapsed, formatDayMonth, formatLongDate, nextAnniversary, plural, todayIn } from "@/lib/dates";
+import { RememberButton } from "@/components/memories/remember";
 import { listDreams } from "@/lib/dreams/queries";
 import { signMedia } from "@/lib/media/sign";
 import { countReadyCapsules } from "@/lib/capsules/queries";
@@ -63,6 +64,7 @@ async function CornerContent() {
   const today = todayIn(couple.timezone);
   const since = couple.relationship_started_on;
   const days = since ? daysBetween(since, today) : null;
+  const together = since ? elapsed(since, today) : null;
   const special = nextSpecialDate(space, today);
   const quote = quotes.find((q) => q.featured) ?? quotes[0];
 
@@ -81,11 +83,15 @@ async function CornerContent() {
               <ButtonLink href="/ajustes#livro" size="lg">Definir a data</ButtonLink>
             </div>
           ) : (
-            <p className="font-phrase text-2xl leading-snug">
-              <span className="block font-title text-7xl text-bordeaux sm:text-8xl">{days.toLocaleString("pt-BR")}</span>{" "}
-              {days === 1 ? "dia juntos" : "dias juntos"}, desde {formatLongDate(since!)}
-            </p>
+            <div className="font-phrase text-2xl leading-snug">
+              <p className="font-title text-3xl leading-tight text-bordeaux sm:text-4xl" aria-label="Tempo juntos">
+                {[together!.years > 0 && plural(together!.years, "ano", "anos"), together!.months > 0 && plural(together!.months, "mês", "meses"), (together!.days > 0 || (!together!.years && !together!.months)) && plural(together!.days, "dia", "dias")]
+                  .filter(Boolean).join(", ").replace(/, ([^,]*)$/, " e $1")}
+              </p>
+              <p className="mt-2">juntos desde {formatLongDate(since!)}, {days === 1 ? "1 dia" : `${days!.toLocaleString("pt-BR")} dias`} no total</p>
+            </div>
           )}
+          <div className="mt-6"><RememberButton /></div>
           {special && (
             <p className="mt-6 border-l-2 border-bordeaux pl-4 leading-relaxed">
               {special.days === 0 ? <>É hoje: <strong className="text-wine">{special.title}</strong></> : (

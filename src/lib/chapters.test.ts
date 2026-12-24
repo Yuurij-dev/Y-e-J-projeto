@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextAnniversary } from "./dates";
+import { elapsed, nextAnniversary } from "./dates";
 import { parseMoney } from "./dreams/schemas";
 import { isMediaPath, thumbPath } from "./media/paths";
 
@@ -35,4 +35,15 @@ describe("isMediaPath", () => {
     expect(thumbPath("a/b.webp")).toBe("a/b.p.webp");
     expect(thumbPath("a/b.mp4")).toBe("a/b.mp4");
   });
+});
+
+describe("elapsed", () => {
+  it.each([
+    ["2026-12-07", "2026-12-23", { years: 0, months: 0, days: 16 }],
+    ["2025-03-10", "2026-12-23", { years: 1, months: 9, days: 13 }],
+    ["2025-01-31", "2025-03-01", { years: 0, months: 1, days: 1 }],
+    ["2020-05-10", "2026-05-10", { years: 0 + 6, months: 0, days: 0 }],
+    ["2025-12-25", "2026-01-05", { years: 0, months: 0, days: 11 }],
+    ["2026-12-23", "2026-12-20", { years: 0, months: 0, days: 0 }],
+  ])("%s até %s", (from, to, expected) => expect(elapsed(from, to)).toEqual(expected));
 });

@@ -37,3 +37,28 @@ export function formatDayMonth(date: string): string {
   return new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" })
     .format(new Date(`${date}T00:00:00Z`));
 }
+
+/** Tempo corrido entre duas datas em anos, meses e dias (calendário, não 365 dias por ano).
+ *  Soma meses inteiros a partir da data inicial; no fim do mês, vale o último dia dele. */
+export function elapsed(from: string, to: string): { years: number; months: number; days: number } {
+  if (from >= to) return { years: 0, months: 0, days: 0 };
+  const [fy, fm, fd] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  const anchor = (months: number) => {
+    const index = fy * 12 + (fm - 1) + months;
+    const year = Math.floor(index / 12);
+    const month = (index % 12) + 1;
+    const day = Math.min(fd, new Date(Date.UTC(year, month, 0)).getUTCDate());
+    return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  };
+  let total = (ty - fy) * 12 + (tm - fm);
+  while (anchor(total) > to) total -= 1;
+  return { years: Math.floor(total / 12), months: total % 12, days: daysBetween(anchor(total), to) };
+}
+
+export function plural(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"] as const;
+export const monthName = (month: number) => MONTHS[month - 1];

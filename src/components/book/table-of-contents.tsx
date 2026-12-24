@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 const row = "flex min-h-11 items-baseline gap-2 py-2.5 font-phrase text-xl leading-tight";
 
 /** O menu: um sumário, com pontilhado e numeração dos capítulos. */
-export function TableOfContents({ onNavigate }: { onNavigate?: () => void }) {
+export function TableOfContents({ onNavigate, badges = {} }: { onNavigate?: () => void; badges?: Record<string, number> }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Sumário">
@@ -18,6 +18,11 @@ export function TableOfContents({ onNavigate }: { onNavigate?: () => void }) {
           const content = (
             <>
               <span>{title}</span><span className="leader" aria-hidden="true" />
+              {href && badges[href] > 0 && (
+                <span className="grid min-w-5 place-items-center rounded-full bg-gold px-1.5 font-title text-xs text-night">
+                  {badges[href]}<span className="sr-only"> novidade{badges[href] > 1 ? "s" : ""}</span>
+                </span>
+              )}
               <span className="font-title text-sm">{numeral}</span>
             </>
           );

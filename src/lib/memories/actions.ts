@@ -6,6 +6,7 @@ import { requireSpace } from "@/lib/auth/session";
 import { isMediaPath, isUuid } from "@/lib/media/paths";
 import { removeMedia } from "@/lib/media/sign";
 import { createClient } from "@/lib/supabase/server";
+import { randomMemory } from "./queries";
 import { memorySchema, uploadedMediaSchema } from "./schemas";
 
 const GONE: ActionResult<never> = { ok: false, message: "Esta memória não existe mais." };
@@ -76,4 +77,26 @@ export async function deleteMemory(id: string): Promise<ActionResult> {
   await removeMedia(media.data.map((m) => m.storage_path));
   revalidatePath("/", "layout");
   return { ok: true, message: "Memória apagada." };
+}
+
+export type Remembered = {
+  id: string; title: string; date: string; description: string | null; location: string | null;
+  photo: { url: string; type: "image" | "video" } | null;
+};
+
+/** "Relembrar": sorteia uma memória de verdade, de qualquer data, sem repetir a anterior. */
+export async function remember(exceptId?: string): Promise<ActionResult<Remembered | null>> {
+  if (exceptId !== undefined && !isUuid(exceptId)) return INVALID;
+  await requireSpace();
+  const memory = await randomMemory(exceptId);
+  if (!memory) return { ok: true, data: null };
+  const first = memory.media[0];
+  return {
+    ok: true,
+    data: {
+      id: memory.id, title: memory.title, date: memory.date, location: memory.location,
+      description: memory.description && memory.description.length > 320 ? `${memory.description.slice(0, 320).trimEnd()}…` : memory.description,
+      photo: first ? { url: first.thumb, type: first.type } : null,
+    },
+  };
 }

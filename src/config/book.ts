@@ -8,7 +8,7 @@ export const book = {
   motto: "Algumas histórias são escritas em livros. A nossa, nós escrevemos juntos.",
 } as const;
 
-export type Chapter = { numeral: string; title: string; href?: "/cantinho" | "/historia" | "/sonhos" | "/conquistas" | "/mapa" | "/calendario" | "/encontros" | "/cartas" };
+export type Chapter = { numeral: string; title: string; href?: "/cantinho" | "/historia" | "/sonhos" | "/conquistas" | "/mapa" | "/calendario" | "/encontros" | "/cartas" | "/retrospectiva" };
 
 /** O sumário. Um capítulo sem `href` ainda não foi aberto. */
 export const chapters: readonly Chapter[] = [
@@ -20,4 +20,5 @@ export const chapters: readonly Chapter[] = [
   { numeral: "VI", title: "Nosso mapa", href: "/mapa" },
   { numeral: "VII", title: "Nosso calendário", href: "/calendario" },
   { numeral: "VIII", title: "Nossos encontros", href: "/encontros" },
+  { numeral: "IX", title: "Nossa retrospectiva", href: "/retrospectiva" },
 ];

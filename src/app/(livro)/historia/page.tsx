@@ -9,8 +9,9 @@ import { Divider, OpenBook } from "@/components/ornaments";
 import { ButtonLink } from "@/components/ui/button-link";
 import { isKey, keysOf, memoryCategories } from "@/config/labels";
 import { requireSpace } from "@/lib/auth/session";
-import { formatDayMonth } from "@/lib/dates";
-import { listMemories, type Memory } from "@/lib/memories/queries";
+import { formatDayMonth, monthName } from "@/lib/dates";
+import { RememberButton } from "@/components/memories/remember";
+import { listMemories, memoryYears, type Memory } from "@/lib/memories/queries";
 import { cn } from "@/lib/utils";
 import { PageSkeleton } from "@/components/skeletons/page-skeleton";
 
@@ -28,18 +29,28 @@ async function HistoryContent({ searchParams }: PageProps<"/historia">) {
   const favorites = params.favoritas === "1";
   const newestFirst = params.ordem === "recentes";
   const gallery = params.ver === "galeria";
+  const years = await memoryYears();
+  const yearParam = Number(params.ano);
+  const year = years.includes(yearParam) ? yearParam : undefined;
+  const monthParam = Number(params.mes);
+  const month = year && Number.isInteger(monthParam) && monthParam >= 1 && monthParam <= 12 ? monthParam : undefined;
   const limit = Math.min(Math.max(Number(params.ate) || PAGE, PAGE), 960);
-  const { memories, total } = await listMemories({ category, favorites, newestFirst, limit }, gallery ? undefined : 3);
+  const { memories, total } = await listMemories({ category, favorites, newestFirst, limit, year, month }, gallery ? undefined : 3);
   const href = hrefBuilder("/historia", {
-    ver: gallery ? "galeria" : undefined, categoria: category, favoritas: favorites ? "1" : undefined, ordem: newestFirst ? "recentes" : undefined,
+    ver: gallery ? "galeria" : undefined, categoria: category, favoritas: favorites ? "1" : undefined, ano: year ? String(year) : undefined, mes: month ? String(month) : undefined, ordem: newestFirst ? "recentes" : undefined,
   });
-  const filtered = Boolean(category || favorites);
+  const filtered = Boolean(category || favorites || year);
 
   return (
     <div className="mx-auto max-w-4xl">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-title text-3xl text-wine sm:text-5xl">Nossa história</h1>
-        {(total > 0 || filtered) && <ButtonLink href="/historia/nova" size="lg">Escrever memória</ButtonLink>}
+        {(total > 0 || filtered) && (
+          <div className="flex flex-wrap gap-3">
+            <RememberButton />
+            <ButtonLink href="/historia/nova" size="lg">Escrever memória</ButtonLink>
+          </div>
+        )}
       </div>
       <Divider className="my-6" />
 
@@ -56,8 +67,20 @@ async function HistoryContent({ searchParams }: PageProps<"/historia">) {
                 { label: "Mais recentes", href: href({ ordem: "recentes" }), active: newestFirst },
               ]} />
             </div>
+            {years.length > 0 && (
+              <Filters label="Ano" choices={[
+                { label: "Todos os anos", href: href({ ano: undefined, mes: undefined }), active: !year },
+                ...years.map((y) => ({ label: String(y), href: href({ ano: String(y), mes: undefined }), active: y === year })),
+              ]} />
+            )}
+            {year && (
+              <Filters label="Mês" choices={[
+                { label: "O ano todo", href: href({ mes: undefined }), active: !month },
+                ...Array.from({ length: 12 }, (_, i) => ({ label: monthName(i + 1).replace(/^./, (c) => c.toUpperCase()), href: href({ mes: String(i + 1) }), active: month === i + 1 })),
+              ]} />
+            )}
             <Filters label="Filtrar" choices={[
-              { label: "Todas", href: href({ categoria: undefined, favoritas: undefined }), active: !filtered },
+              { label: "Todas", href: href({ categoria: undefined, favoritas: undefined, ano: undefined, mes: undefined }), active: !filtered },
               { label: "Favoritas", href: href({ favoritas: favorites ? undefined : "1" }), active: favorites },
               ...keysOf(memoryCategories).map((key) => ({
                 label: memoryCategories[key], href: href({ categoria: key === category ? undefined : key }), active: key === category,

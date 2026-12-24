@@ -21,9 +21,10 @@ export default function MemoryPage(props: PageProps<"/historia/[id]">) {
 }
 
 async function MemoryContent({ params }: PageProps<"/historia/[id]">) {
-  await requireSpace();
+  const { couple } = await requireSpace();
   const memory = await getMemory((await params).id);
   if (!memory) notFound();
+  const author = couple.members.find((m) => m.user_id === memory.authorId)?.display_name;
   return (
     <article className="mx-auto max-w-3xl">
       <Link href="/historia" className="inline-flex min-h-11 items-center underline underline-offset-4">Voltar para Nossa história</Link>
@@ -31,6 +32,7 @@ async function MemoryContent({ params }: PageProps<"/historia/[id]">) {
         <p className="font-phrase text-2xl italic">{formatLongDate(memory.date)}</p>
         <h1 className="mt-3 font-title text-3xl leading-tight text-balance break-words text-wine sm:text-5xl">{memory.title}</h1>
         <p className="mt-4">{memoryCategories[memory.category]}{memory.location && `, ${memory.location}`}</p>
+        {author && <p className="mt-1 font-phrase text-lg italic">Escrita por {author}</p>}
         <Divider className="mx-auto my-8" />
       </header>
       {memory.description && (
